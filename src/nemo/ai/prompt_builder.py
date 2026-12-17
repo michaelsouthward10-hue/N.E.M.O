@@ -13,7 +13,8 @@ class PromptBuilder:
             knowledge = evidence
         else:
             knowledge = "\n\n".join(
-                f"[{item['id']}] {item['path']} | lines {item['start_line']}-{item['end_line']}\n{item['text']}"
+                f"[{item['id']}] {item['path']} | lines {item['start_line']}-{item['end_line']}"
+                + (" (excerpt truncated)" if item.get("truncated") else "") + f"\n{item['text']}"
                 for item in evidence)
         instructions = {
             "Ask": "Answer the question naturally. If it concerns this vault, use only supported note facts. General knowledge must be labeled as such.",

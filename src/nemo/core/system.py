@@ -3,7 +3,6 @@ from pathlib import Path
 import requests
 from .scanner import VaultScanner
 from nemo.ai.ollama_client import OllamaClient
-import inspect
 
 class SystemManager:
 
@@ -16,6 +15,8 @@ class SystemManager:
 
     def scan_vault(self):
         # instantiate and run the vault scanner
+        if not self.check_vault():
+            raise FileNotFoundError("Choose an existing Obsidian vault before indexing.")
         scanner = VaultScanner(
             self.settings["vault"]["path"],
             self.ai,
@@ -24,8 +25,8 @@ class SystemManager:
         return scanner.scan()
 
     def check_vault(self):
-        vault = Path(self.settings["vault"]["path"])
-        return vault.exists()
+        vault = self.settings["vault"]["path"]
+        return bool(vault) and Path(vault).is_dir()
 
     def check_ollama(self):
         try:

@@ -62,8 +62,11 @@ def passages(note, key, max_chars=1600):
         for offset in range(0, max(1, len(text)), max_chars):
             excerpt = text[offset:offset + max_chars]
             if excerpt.strip():
+                first_line = start + 1 + text[:offset].count("\n")
+                # Count represented characters, not the next empty line after a trailing newline.
+                last_line = first_line + excerpt.count("\n") - int(excerpt.endswith("\n"))
                 result.append({"path": note.get("path", key), "title": note.get("title", key),
-                               "start_line": start + 1, "end_line": end, "text": excerpt,
+                               "start_line": first_line, "end_line": last_line, "text": excerpt,
                                "note_key": key, "kind": "vault"})
         start = max(start + 1, end - 1) if end < len(lines) else end
     return result

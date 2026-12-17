@@ -78,7 +78,7 @@ class NemoChat:
             except Exception:
                 pass  # A planning failure must not prevent direct note search.
         resolved = question
-        if re.search(r"\b(he|she|they|him|her|it|its|that|those)\b", question, re.IGNORECASE):
+        if re.search(r"\b(he|she|they|him|her|them|his|hers|their|theirs|it|its|that|those)\b", question, re.IGNORECASE):
             sources = next((item["sources"] for item in reversed(history) if item.get("sources")), [])
             subjects = list(dict.fromkeys(item.get("title", "") if isinstance(item, dict) else str(item) for item in sources))
             if len(subjects) == 1:
@@ -123,7 +123,7 @@ class NemoChat:
 
     def _ask(self, question, mode="Ask", on_token=None, cancel_event=None):
 
-        note_request = self._note_request(question)
+        note_request = self._note_request(question) if mode == "Ask" else None
         if note_request is not None:
             return self._create_note(note_request, on_token, cancel_event)
 
@@ -189,15 +189,18 @@ class NemoChat:
 
     @staticmethod
     def _note_request(question):
-        match = re.match(
-            r"\s*(?:/note|new note|create note)\s*:?[ \t]*(.+?)\s*$",
-            question,
-            re.IGNORECASE,
-        )
-        return match.group(1) if match else None
+        # The colon is mandatory for plain-language commands. Slash commands
+        # must also have a boundary, so "/notebook" is not a write request.
+        match = re.fullmatch(r"(?:new note|create note)[ \t]*:[ \t]*(.*)", question.strip(), re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+        match = re.fullmatch(r"/note(?=$|[ \t:])[ \t]*:?[ \t]*(.*)", question.strip(), re.IGNORECASE)
+        return match.group(1).strip() if match else None
 
     def _create_note(self, request, on_token=None, cancel_event=None):
         title = request.strip().removesuffix(".md").strip()
+        if not title:
+            return {"answer": "Please give the new note a title.", "sources": []}
         destination, error = self._note_destination(title)
         if error:
             return error
@@ -257,12 +260,6 @@ class NemoChat:
         return {"answer": answer, "sources": [str(target)]}
 
     def _note_destination(self, title):
-        if self.vault_path is None:
-            from nemo.core.config import load_settings
-
-            configured_vault = load_settings().get("vault", {}).get("path", "")
-            self.vault_path = Path(configured_vault) if configured_vault else None
-
         if self.vault_path is None or not self.vault_path.is_dir():
             return None, {
                 "answer": f"I couldn't find the configured Obsidian vault: {self.vault_path or '(not selected)'}",

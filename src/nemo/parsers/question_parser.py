@@ -1,3 +1,6 @@
+import re
+
+
 class Question:
 
     def __init__(
@@ -25,10 +28,13 @@ class QuestionParser:
     RELATIONSHIP_KEYWORDS = {
         "connected",
         "connection",
+        "connections",
         "relationship",
+        "relationships",
         "related",
         "between",
-        "path"
+        "path",
+        "paths"
     }
 
     QUESTION_WORDS = {
@@ -47,7 +53,7 @@ class QuestionParser:
         "of",
         "me",
         "tell",
-        "about"
+        "about", "show", "find", "list", "please", "can", "you", "and", "between"
     }
 
     def parse(self, text):
@@ -67,7 +73,7 @@ class QuestionParser:
 
         for keyword in self.RELATIONSHIP_KEYWORDS:
 
-            if keyword in lower:
+            if re.search(r"\b" + re.escape(keyword) + r"\b", lower):
                 return "relationship"
 
         return "general"
