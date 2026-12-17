@@ -46,6 +46,8 @@ For bugs and feature ideas, open an issue in the [N.E.M.O. repository](https://g
 
 To build the Windows desktop app, install Python 3.10 or later and run `scripts\build_windows.ps1` from the project folder. The script creates `.nemo-release\NEMO` and `.nemo-release\NEMO-Windows-Portable.zip`. If Inno Setup is installed, it also creates a setup program in `.nemo-release\installer`.
 
+Use `scripts\build_windows.ps1 -SkipInstaller` to build only the portable archive. The Windows integration workflow extracts that archive, starts the actual executable with temporary app data and a synthetic vault, verifies the window, Ollama-compatible HTTP model discovery, indexing and restart, and saves a short-lived preview artifact. It does not publish a release or test a real local model.
+
 The optional Windows packaging dependency is listed in `requirements-build.txt`; runtime dependencies are listed in `requirements.txt`. Build on Windows to produce the Windows application.
 
 ## Saved conversations

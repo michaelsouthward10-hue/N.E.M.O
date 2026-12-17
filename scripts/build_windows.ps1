@@ -1,3 +1,7 @@
+param(
+    [switch]$SkipInstaller
+)
+
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -39,6 +43,11 @@ $appDirectory = Join-Path $projectRoot ".nemo-release\NEMO"
 Copy-Item (Join-Path $projectRoot "README.md") (Join-Path $appDirectory "README.md") -Force
 $portableArchive = Join-Path $projectRoot ".nemo-release\NEMO-Windows-Portable.zip"
 Compress-Archive -Path (Join-Path $appDirectory "*") -DestinationPath $portableArchive -Force
+
+if ($SkipInstaller) {
+    Write-Host "Portable archive built; installer intentionally skipped."
+    exit 0
+}
 
 $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
 if ($null -eq $compiler) {
