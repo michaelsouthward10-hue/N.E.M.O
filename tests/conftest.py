@@ -11,7 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 @pytest.fixture(scope="session")
 def tk_root():
     import tkinter as tk
-    root = tk.Tk()
+    try:
+        root = tk.Tk()
+    except tk.TclError as error:
+        # Headless Linux environments lack a display; Windows CI must actually
+        # initialize Tk and fail if the desktop cannot start.
+        import os
+        if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+            pytest.skip(f"Tk display unavailable: {error}")
+        raise
     root.withdraw()
     yield root
     root.destroy()

@@ -9,7 +9,7 @@ N.E.M.O. is a Windows desktop application. The source remains available so the p
 1. Install [Ollama for Windows](https://ollama.com/download/windows), start it, and download the configured model. The default is `qwen3:8b`.
 2. Download `NEMO-Windows-Portable.zip` from the [GitHub Releases page](https://github.com/michaelsouthward10-hue/N.E.M.O/releases), extract it, and open `NEMO.exe`. The Windows app and its shortcuts use the N.E.M.O. icon.
 3. In N.E.M.O., choose your Obsidian vault and select **Reindex**. A progress bar shows the scanned note count, and **Reindex complete** appears when the index has been saved. Later note changes are indexed automatically by default; Reindex forces a full refresh.
-4. Ask questions, use an Oracle mode to explore your notes, or choose **New note** to write and save your own note. To have N.E.M.O. draft one from your vault, ask in chat with `new note: <title>`.
+4. Ask questions, use an Oracle mode to explore your notes, or choose **New note** to write and save your own note. To have N.E.M.O. draft one from your vault, ask in **Ask** mode with `new note: <title>` (or `/note <title>`). Only explicit commands write notes; other Oracle modes remain read-only. An existing note is never overwritten.
 
 The installer does not require administrator access. The Ollama model is downloaded separately and is not bundled with N.E.M.O.
 
@@ -38,13 +38,15 @@ When you ask a question, summarize a topic, develop an idea, or request an AI-dr
 - Ollama running at the configured endpoint, with the selected model downloaded
 - An Obsidian vault containing Markdown notes
 
-If N.E.M.O. reports that Ollama is offline, open Ollama and retry. Choose **More → AI and indexing settings** to change the endpoint, conversation model, context size, automatic indexing or optional embedding model. Download any selected model in Ollama separately. If answers do not reflect recent edits, choose **Reindex**. Settings are also stored in `%APPDATA%\NEMO\settings.yaml`.
+If N.E.M.O. reports that Ollama is offline, open Ollama and retry. Choose **More → AI and indexing settings** to change the endpoint, conversation model, context size, automatic indexing or optional embedding model. Download any selected model in Ollama separately. If answers do not reflect recent edits, choose **Reindex**. Settings are also stored in `%APPDATA%\NEMO\settings.yaml`. If the file is invalid, N.E.M.O. restores safe defaults for affected settings, keeps a backup of the original and shows a recovery notice.
 
 For bugs and feature ideas, open an issue in the [N.E.M.O. repository](https://github.com/michaelsouthward10-hue/N.E.M.O/issues). See [CHANGELOG.md](CHANGELOG.md) for release details and [ROADMAP.md](ROADMAP.md) for future project direction.
 
 ## Build from source
 
 To build the Windows desktop app, install Python 3.10 or later and run `scripts\build_windows.ps1` from the project folder. The script creates `.nemo-release\NEMO` and `.nemo-release\NEMO-Windows-Portable.zip`. If Inno Setup is installed, it also creates a setup program in `.nemo-release\installer`.
+
+Use `scripts\build_windows.ps1 -SkipInstaller` to build only the portable archive. The Windows integration workflow extracts that archive, starts the actual executable with temporary app data and a synthetic vault, verifies the window, Ollama-compatible HTTP model discovery, indexing and restart, and saves a short-lived preview artifact. It does not publish a release or test a real local model.
 
 The optional Windows packaging dependency is listed in `requirements-build.txt`; runtime dependencies are listed in `requirements.txt`. Build on Windows to produce the Windows application.
 

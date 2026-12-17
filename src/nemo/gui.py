@@ -15,7 +15,7 @@ import requests
 from nemo.ai.chat import NemoChat
 from nemo.ai.ollama_client import OllamaClient
 from nemo.constellation import ConstellationWindow
-from nemo.core.config import load_settings, save_settings
+from nemo.core.config import load_settings, recovery_notice, save_settings
 from nemo.core.scanner import EXCLUDED_DIRECTORIES, VaultScanner, ScanCancelled
 from nemo.search.search_engine import SearchEngine
 from nemo.services.router import QuestionRouter
@@ -68,6 +68,8 @@ class NemoDesktopApp:
         )
         self._restore_conversation()
         self._refresh_conversations()
+        if recovery_notice():
+            self._append_message("N.E.M.O", recovery_notice(), "assistant")
         self._check_ollama()
         self.root.after(120, self._poll_results)
         self.root.after(1500, self._watch_vault)
@@ -296,7 +298,8 @@ class NemoDesktopApp:
         dialog = tk.Toplevel(self.root)
         dialog.title(f"[{source['id']}] {source['title']}")
         dialog.geometry("780x520")
-        ttk.Label(dialog, text=f"{source['path']} - lines {source['start_line']}-{source['end_line']}", padding=12, wraplength=730).pack(anchor="w")
+        ttk.Label(dialog, text=(f"{source['path']} - lines {source['start_line']}-{source['end_line']}"
+                                + (" (excerpt truncated)" if source.get("truncated") else "")), padding=12, wraplength=730).pack(anchor="w")
         ttk.Label(dialog, text="Saved passage supplied with this answer. The current note may have changed.", padding=(12, 0)).pack(anchor="w")
         frame = ttk.Frame(dialog, padding=12)
         frame.pack(fill="both", expand=True)

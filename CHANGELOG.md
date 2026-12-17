@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 — Stability and reliability
+
+- Require explicit note-writing commands in Ask mode; casual questions and other Oracle modes no longer create files.
+- Match relationship questions against indexed titles, aliases and note paths regardless of capitalization; ask about ambiguous matches instead of choosing silently.
+- Validate settings, preserve a backup before repairing invalid fields, display a recovery notice and save atomically.
+- Resolve possessive pronouns when model-assisted follow-up planning is unavailable.
+- Keep source excerpt line ranges accurate when passages are split or shortened; flag retrieval-budget truncation.
+- Synchronize version labels, make the legacy terminal import-safe and implement its status command.
+- Add isolated regression coverage for stability issues.
+
 ## 1.1.0 — Deeper vault conversations
 
 - Rank passages across notes using natural-language words, aliases, tags and model-generated search terms.

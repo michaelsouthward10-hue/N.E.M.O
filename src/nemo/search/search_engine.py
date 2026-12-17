@@ -114,7 +114,10 @@ class SearchEngine:
             if per_note[key] >= 2:
                 continue
             item = dict(passage)
-            item["text"] = item["text"][:max_chars]
+            if len(item["text"]) > max_chars:
+                item["text"] = item["text"][:max_chars]
+                item["end_line"] = item["start_line"] + item["text"].count("\n") - int(item["text"].endswith("\n"))
+                item["truncated"] = True
             item["id"] = f"S{len(chosen) + 1}"
             item["via_link"] = number in extra
             chosen.append(item)

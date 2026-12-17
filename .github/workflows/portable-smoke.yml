@@ -1,0 +1,63 @@
+name: Portable Windows integration
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'scripts/build_windows.ps1'
+      - 'requirements*.txt'
+      - 'assets/**'
+      - '.github/workflows/portable-smoke.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'scripts/build_windows.ps1'
+      - 'requirements*.txt'
+      - 'assets/**'
+      - '.github/workflows/portable-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Create isolated build environment
+        run: python -m venv .venv
+      - name: Build portable app using normal build script
+        shell: pwsh
+        run: .\scripts\build_windows.ps1 -SkipInstaller
+      - name: Extract and launch portable archive against synthetic vault
+        shell: pwsh
+        run: |
+          $version = .\.venv\Scripts\python.exe -c "import sys; sys.path.insert(0, 'src'); from nemo.version import APP_VERSION; print(APP_VERSION)"
+          $archive = ".nemo-release\NEMO-Windows-Portable.zip"
+          Expand-Archive -Path $archive -DestinationPath "$env:RUNNER_TEMP\NEMO-preview" -Force
+          .\.venv\Scripts\python.exe tests\smoke_packaged_windows.py "$env:RUNNER_TEMP\NEMO-preview\NEMO.exe" --version $version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLower()
+          "$hash  NEMO-Windows-Portable.zip" | Set-Content -Encoding ascii "$archive.sha256"
+      - name: Store tested portable preview (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEMO-Windows-Portable-Preview
+          path: |
+            .nemo-release/NEMO-Windows-Portable.zip
+            .nemo-release/NEMO-Windows-Portable.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
